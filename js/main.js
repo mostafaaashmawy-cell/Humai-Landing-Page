@@ -315,32 +315,67 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // --------------------------------------------------------------------------
-  // 4. Pricing Toggle (Monthly vs Annual)
+  // 4. Pricing Toggle (Monthly vs Annual for Starter / Growth / Scale)
   // --------------------------------------------------------------------------
+  const PLAN_PRICES = {
+    monthly: { starter: '600', growth: '1,200', scale: '2,000' },
+    annual: { starter: '6,000', growth: '12,000', scale: '20,000' }
+  };
+
   const pricingButtons = document.querySelectorAll('.pricing-switch-btn');
-  const aiPriceAmount = document.querySelector('#pricing-ai-amount');
-  const aiPricePeriod = document.querySelector('#pricing-ai-period');
-  const aiSavingsNotice = document.querySelector('#pricing-savings-notice');
+  const priceStarter = document.querySelector('#price-starter');
+  const priceGrowth = document.querySelector('#price-growth');
+  const priceScale = document.querySelector('#price-scale');
+  const pricePeriodNodes = document.querySelectorAll('.pricing-period-label');
+  const annualSloganNote = document.querySelector('#pricing-annual-note');
+
+  function applyBillingCycle(billingCycle, trackEvent) {
+    const cycle = billingCycle === 'annual' ? 'annual' : 'monthly';
+    const prices = PLAN_PRICES[cycle];
+
+    if (priceStarter) priceStarter.textContent = prices.starter;
+    if (priceGrowth) priceGrowth.textContent = prices.growth;
+    if (priceScale) priceScale.textContent = prices.scale;
+
+    const periodText = cycle === 'annual'
+      ? (isRTL ? 'جنيه / سنويًا' : 'EGP / year')
+      : (isRTL ? 'جنيه / شهريًا' : 'EGP / month');
+
+    pricePeriodNodes.forEach(node => {
+      node.textContent = periodText;
+    });
+
+    if (annualSloganNote) {
+      annualSloganNote.style.opacity = cycle === 'annual' ? '1' : '0.85';
+    }
+
+    pricingButtons.forEach(btn => {
+      const isMatch = btn.getAttribute('data-billing') === cycle;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+    });
+
+    if (trackEvent && window.HumAiAnalytics) {
+      if (cycle === 'annual') {
+        window.HumAiAnalytics.events.selectAnnual();
+      } else {
+        window.HumAiAnalytics.events.selectMonthly();
+      }
+    }
+  }
 
   pricingButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      pricingButtons.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
       const billingCycle = btn.getAttribute('data-billing');
-
-      if (billingCycle === 'annual') {
-        if (aiPriceAmount) aiPriceAmount.textContent = '4,000';
-        if (aiPricePeriod) aiPricePeriod.textContent = isRTL ? 'جنيه / سنويًا' : 'EGP / year';
-        if (aiSavingsNotice) aiSavingsNotice.style.display = 'inline-block';
-        if (window.HumAiAnalytics) window.HumAiAnalytics.events.selectAnnual();
-      } else {
-        if (aiPriceAmount) aiPriceAmount.textContent = '600';
-        if (aiPricePeriod) aiPricePeriod.textContent = isRTL ? 'جنيه / شهريًا' : 'EGP / month';
-        if (aiSavingsNotice) aiSavingsNotice.style.display = 'none';
-        if (window.HumAiAnalytics) window.HumAiAnalytics.events.selectMonthly();
-      }
+      applyBillingCycle(billingCycle, true);
     });
   });
+
+  // Sync initial UI with whichever toggle button is active
+  const initialActiveBillingBtn = document.querySelector('.pricing-switch-btn.active');
+  if (initialActiveBillingBtn) {
+    applyBillingCycle(initialActiveBillingBtn.getAttribute('data-billing'), false);
+  }
 
   // --------------------------------------------------------------------------
   // 5. Platform Feature Category Tabs (Section 7)
@@ -431,17 +466,24 @@ document.addEventListener('DOMContentLoaded', () => {
   // --------------------------------------------------------------------------
   document.addEventListener('click', (e) => {
     const target = e.target.closest('[data-analytics-event]');
-    if (!target) return;
+    if (!target || !window.HumAiAnalytics) return;
 
     const eventName = target.getAttribute('data-analytics-event');
     const location = target.getAttribute('data-analytics-location') || 'page_element';
+    const plan = target.getAttribute('data-plan');
 
     if (eventName === 'click_start_trial') {
-      window.HumAiAnalytics.events.clickStartTrial(location);
+      window.HumAiAnalytics.events.clickStartTrial(location, plan);
+      if (plan) {
+        window.HumAiAnalytics.events.startSignup(plan);
+      }
     } else if (eventName === 'click_demo') {
       window.HumAiAnalytics.events.clickDemo(location);
     } else if (eventName === 'click_whatsapp') {
-      window.HumAiAnalytics.events.clickWhatsApp(location);
+      window.HumAiAnalytics.events.clickWhatsApp(location, plan === 'business' ? 'business_inquiry' : 'direct_inquiry', plan);
+      if (plan) {
+        window.HumAiAnalytics.events.startSignup(plan);
+      }
     }
   });
 
