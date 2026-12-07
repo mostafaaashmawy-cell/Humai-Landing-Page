@@ -54,13 +54,14 @@ The landing page includes an integrated analytics engine (`js/analytics.js`) wit
 | Event Name | Trigger Condition |
 |---|---|
 | `view_hero` | Automatically dispatched when Hero enters viewport (35% threshold). |
-| `click_start_trial` | Dispatched on any "Start Free Trial" CTA click (records location: nav, hero, pricing, etc.). |
+| `click_start_trial` | Dispatched on plan or "Get Started" CTA clicks (records `cta_location` and optional `plan`: `starter`, `growth`, `scale`). |
 | `click_demo` | Dispatched when clicking "See How HumAi Works". |
-| `click_whatsapp` | Dispatched on direct WhatsApp chat initiations. |
+| `click_whatsapp` | Dispatched on WhatsApp CTA clicks, including Business plan "Contact us" (`plan: 'business'`, no numeric price). |
 | `view_ai_section` | Dispatched when visitor scrolls to the WhatsApp AI assistant section. |
 | `view_pricing` | Dispatched when visitor views the pricing table. |
-| `select_monthly` | Dispatched when toggling the monthly plan (600 EGP/mo). |
-| `select_annual` | Dispatched when toggling the annual plan (4,000 EGP/yr). |
+| `select_monthly` | Dispatched when toggling monthly billing (`billing: 'monthly'`, `prices: { starter: 600, growth: 1200, scale: 2000 }`). |
+| `select_annual` | Dispatched when toggling annual billing (`billing: 'annual'`, `prices: { starter: 6000, growth: 12000, scale: 20000 }`). |
+| `start_signup` | Dispatched when a visitor clicks a specific plan CTA (`plan`: `starter` \| `growth` \| `scale` \| `business`). |
 | `faq_open` | Dispatched when expanding an FAQ item (records question text). |
 | `ai_simulator_action_confirmed` | Dispatched when visitor interacts with the bonus confirmation button in the simulator. |
 

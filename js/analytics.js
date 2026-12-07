@@ -58,17 +58,21 @@
       viewHero: function () {
         window.HumAiAnalytics.track('view_hero');
       },
-      clickStartTrial: function (location) {
-        window.HumAiAnalytics.track('click_start_trial', { cta_location: location || 'unknown' });
+      clickStartTrial: function (location, plan) {
+        const payload = { cta_location: location || 'unknown' };
+        if (plan) payload.plan = plan;
+        window.HumAiAnalytics.track('click_start_trial', payload);
       },
       clickDemo: function (location) {
         window.HumAiAnalytics.track('click_demo', { cta_location: location || 'unknown' });
       },
-      clickWhatsApp: function (location, queryType) {
-        window.HumAiAnalytics.track('click_whatsapp', {
+      clickWhatsApp: function (location, queryType, plan) {
+        const payload = {
           cta_location: location || 'unknown',
           query_type: queryType || 'direct_inquiry'
-        });
+        };
+        if (plan) payload.plan = plan;
+        window.HumAiAnalytics.track('click_whatsapp', payload);
       },
       viewAiSection: function () {
         window.HumAiAnalytics.track('view_ai_section');
@@ -77,16 +81,26 @@
         window.HumAiAnalytics.track('view_pricing');
       },
       selectMonthly: function () {
-        window.HumAiAnalytics.track('select_monthly', { plan: 'monthly', price: 600, currency: 'EGP' });
+        window.HumAiAnalytics.track('select_monthly', {
+          billing: 'monthly',
+          currency: 'EGP',
+          prices: { starter: 600, growth: 1200, scale: 2000 }
+        });
       },
       selectAnnual: function () {
-        window.HumAiAnalytics.track('select_annual', { plan: 'annual', price: 4000, currency: 'EGP', savings: 3200 });
+        window.HumAiAnalytics.track('select_annual', {
+          billing: 'annual',
+          currency: 'EGP',
+          prices: { starter: 6000, growth: 12000, scale: 20000 }
+        });
       },
       faqOpen: function (questionTitle) {
         window.HumAiAnalytics.track('faq_open', { question: questionTitle });
       },
       startSignup: function (planSelected) {
-        window.HumAiAnalytics.track('start_signup', { plan: planSelected || 'core_3800' });
+        const validPlans = ['starter', 'growth', 'scale', 'business'];
+        const plan = validPlans.includes(planSelected) ? planSelected : 'growth';
+        window.HumAiAnalytics.track('start_signup', { plan: plan });
       }
     }
   };
