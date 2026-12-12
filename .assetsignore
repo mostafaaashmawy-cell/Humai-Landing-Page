@@ -1,0 +1,38 @@
+# Keep repository and tooling files out of the public static asset upload.
+# Patterns use .gitignore syntax. Real site files (html, css, js, svg) stay.
+
+# Version control, GitHub, and this ignore file
+.git
+.git/**
+.github
+.github/**
+.gitignore
+.assetsignore
+
+# Wrangler config and local state
+wrangler.jsonc
+wrangler.toml
+wrangler.json
+.wrangler
+.wrangler/**
+.dev.vars
+.dev.vars.*
+
+# Docs
+README.md
+*.md
+
+# Dependencies, editor, and OS junk (also listed in .gitignore)
+node_modules
+node_modules/**
+.vscode
+.vscode/**
+.idea
+.idea/**
+.DS_Store
+Thumbs.db
+*.log
+
+# Local env files, if they ever appear in a build checkout
+.env
+.env.*
